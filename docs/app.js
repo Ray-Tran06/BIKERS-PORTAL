@@ -38,7 +38,7 @@ function demoState() {
         { id: 1, u: 'Minh Quân', t: '15 phút trước', c: 'Vừa hoàn thành Hà Giang Loop, đường đèo Mã Pí Lèng quá đỉnh! 🏍️', l: 12, mine: 0, cm: ['Cung đường tuyệt!'] },
         { id: 2, u: 'Thu Trang', t: '2 giờ trước', c: 'Tips: kiểm tra phanh và dầu nhớt trước mỗi chuyến đi xa.', l: 8, mine: 0, cm: [] }
     ];
-    try { demoPosts = JSON.parse(localStorage.getItem('pickBikersDemoPosts') || 'null') || demoPosts } catch (_) {}
+    try { demoPosts = JSON.parse(localStorage.getItem('pickBikersDemoPosts') || 'null') || demoPosts } catch (_) { }
     return { me: me || (() => { try { return JSON.parse(localStorage.getItem('pickBikersDemoMe') || 'null') } catch (_) { return null } })(), trips: demoTrips, joined: JSON.parse(localStorage.getItem('pickBikersDemoJoined') || '{}'), posts: demoPosts, stats: { users: 4, trips: demoTrips.length, posts: demoPosts.length } };
 }
 
@@ -296,10 +296,10 @@ function route() {
     fx();
     document.title = pg === 'trip' ? 'Chi tiết chuyến đi - PICK BIKERS'
         : pg === 'login' ? 'Đăng nhập - PICK BIKERS'
-        : pg === 'register' ? 'Đăng ký - PICK BIKERS'
-        : pg === 'community' ? 'Cộng đồng - PICK BIKERS'
-        : pg === 'trips' ? 'Khám phá chuyến - PICK BIKERS'
-        : 'PICK BIKERS - Cộng đồng Biker Việt Nam';
+            : pg === 'register' ? 'Đăng ký - PICK BIKERS'
+                : pg === 'community' ? 'Cộng đồng - PICK BIKERS'
+                    : pg === 'trips' ? 'Khám phá chuyến - PICK BIKERS'
+                        : 'PICK BIKERS - Cộng đồng Biker Việt Nam';
 }
 function bind(pg, arg) {
     if (pg == 'login' || pg == 'register') document.querySelectorAll('[data-toggle-password]').forEach(button => button.onclick = () => { const input = $('#' + button.dataset.togglePassword), visible = input.type == 'password'; input.type = visible ? 'text' : 'password'; button.textContent = visible ? 'Ẩn' : 'Hiện'; button.setAttribute('aria-pressed', visible) });
