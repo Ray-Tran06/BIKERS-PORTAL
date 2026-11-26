@@ -1,28 +1,20 @@
 # PICK BIKERS PORTAL
 
-Yêu cầu: Node.js >= 22.5 (dùng sqlite có sẵn của Node, không cần biên dịch). Mở thư mục này bằng VS Code, mở Terminal (Ctrl + `):
-
-    npm install
-    npm start
-
-Mở http://localhost:3000 bằng Express, hoặc mở `index.html` bằng Live Server/Go Live.
-
-Hoặc mở `index.html` bằng Live Server/Go Live. Khi không phát hiện Express API,
-trang tự chuyển sang chế độ demo offline với dữ liệu mẫu và lưu tương tác trong trình duyệt.
-
-Tài khoản mẫu (tạo tự động lần chạy đầu):
-- Admin:  admin@pickbikers.vn / Admin@123  (đổi mật khẩu trước khi nộp/triển khai)
-- Member: quan@mail.com / Member@123
-
-Dữ liệu mẫu có 21 chuyến đi tại nhiều địa điểm trên cả nước; các chuyến bổ sung được thêm một lần vào database hiện có khi khởi động server.
+Trang web tĩnh được xuất bản bằng GitHub Pages từ thư mục `docs/`.
 
 ## Cấu trúc
-    server.js            API (Express) + database SQLite (pickbikers.db tự tạo)
-    index.html           khung trang
-    style.css            giao diện, hiệu ứng, responsive
-    app.js               logic giao diện, gọi API
-    images/              hero, trip-1..6 (ảnh bìa chuyến đi), auth, profile-cover, logo, favicon
 
-Ảnh hiện là hình minh họa SVG. Muốn dùng ảnh thật: thêm file .jpg vào images/ rồi đổi đường dẫn
-trong css/style.css (hero, auth) và js/app.js (hàm cov: images/trip-N.svg).
-Xóa file pickbikers.db để reset dữ liệu. Đổi cổng: set PORT=4000.
+```text
+docs/
+  index.html
+  style.css
+  app.js
+  images/
+  .nojekyll
+```
+
+Chọn GitHub Pages:
+
+- Source: Deploy from a branch
+- Branch: main
+- Folder: /docs
