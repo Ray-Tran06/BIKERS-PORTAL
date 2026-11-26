@@ -44,7 +44,12 @@ additionalTrips.forEach(([name, dest, origin, date, km, days, cap, level, email]
     const id = R('INSERT INTO trips(name,dest,origin,date,km,days,cap,level,owner) VALUES(?,?,?,?,?,?,?,?,?)', name, dest, origin, date, km, days, cap, level, owner.id).lastInsertRowid;
     R('INSERT OR IGNORE INTO joins(tid,uid) VALUES(?,?)', id, owner.id);
 });
-const app = express(); app.use(express.json({ limit: '50kb' })); app.use(express.static(path.join(__dirname, 'public')));
+const app = express();
+app.use(express.json({ limit: '50kb' }));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.use('/style.css', express.static(path.join(__dirname, 'style.css')));
+app.use('/app.js', express.static(path.join(__dirname, 'app.js')));
+app.use('/images', express.static(path.join(__dirname, 'images')));
 app.use(session({ secret: process.env.SECRET || 'pick-bikers-dev-secret', resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'lax', maxAge: 6048e5 } }));
 const bad = (res, m, c = 400) => res.status(c).json({ error: m });
 const need = (req, res, next) => { const u = req.session.uid && Q1('SELECT * FROM users WHERE id=?', req.session.uid); if (!u || u.status != 'Active') return bad(res, 'Vui lòng đăng nhập', 401); req.u = u; next() };

@@ -5,9 +5,9 @@ Yêu cầu: Node.js >= 22.5 (dùng sqlite có sẵn của Node, không cần bi�
     npm install
     npm start
 
-Mở http://localhost:3000 bằng Express, hoặc mở `public/index.html` bằng Live Server/Go Live.
+Mở http://localhost:3000 bằng Express, hoặc mở `index.html` bằng Live Server/Go Live.
 
-Hoặc mở `public/index.html` bằng Live Server/Go Live. Khi không phát hiện Express API,
+Hoặc mở `index.html` bằng Live Server/Go Live. Khi không phát hiện Express API,
 trang tự chuyển sang chế độ demo offline với dữ liệu mẫu và lưu tương tác trong trình duyệt.
 
 Tài khoản mẫu (tạo tự động lần chạy đầu):
@@ -18,10 +18,10 @@ Dữ liệu mẫu có 21 chuyến đi tại nhiều địa điểm trên cả n�
 
 ## Cấu trúc
     server.js            API (Express) + database SQLite (pickbikers.db tự tạo)
-    public/index.html    khung trang
-    public/css/style.css giao diện, hiệu ứng, responsive
-    public/js/app.js     logic giao diện, gọi API
-    public/images/       hero, trip-1..6 (ảnh bìa chuyến đi), auth, profile-cover, logo, favicon
+    index.html           khung trang
+    style.css            giao diện, hiệu ứng, responsive
+    app.js               logic giao diện, gọi API
+    images/              hero, trip-1..6 (ảnh bìa chuyến đi), auth, profile-cover, logo, favicon
 
 Ảnh hiện là hình minh họa SVG. Muốn dùng ảnh thật: thêm file .jpg vào images/ rồi đổi đường dẫn
 trong css/style.css (hero, auth) và js/app.js (hàm cov: images/trip-N.svg).

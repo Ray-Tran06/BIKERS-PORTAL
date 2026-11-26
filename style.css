@@ -342,32 +342,32 @@ nav a.on {
 
 .trip-card-cover[data-cover="1"],
 .trip-cover[data-cover="1"] {
-    background-image: url(../images/trip-1.svg)
+    background-image: url(./images/trip-1.svg)
 }
 
 .trip-card-cover[data-cover="2"],
 .trip-cover[data-cover="2"] {
-    background-image: url(../images/trip-2.svg)
+    background-image: url(./images/trip-2.svg)
 }
 
 .trip-card-cover[data-cover="3"],
 .trip-cover[data-cover="3"] {
-    background-image: url(../images/trip-3.svg)
+    background-image: url(./images/trip-3.svg)
 }
 
 .trip-card-cover[data-cover="4"],
 .trip-cover[data-cover="4"] {
-    background-image: url(../images/trip-4.svg)
+    background-image: url(./images/trip-4.svg)
 }
 
 .trip-card-cover[data-cover="5"],
 .trip-cover[data-cover="5"] {
-    background-image: url(../images/trip-5.svg)
+    background-image: url(./images/trip-5.svg)
 }
 
 .trip-card-cover[data-cover="6"],
 .trip-cover[data-cover="6"] {
-    background-image: url(../images/trip-6.svg)
+    background-image: url(./images/trip-6.svg)
 }
 
 .pad {
@@ -1429,11 +1429,11 @@ svg {
 
 /* ===== Ảnh nền (thay bằng ảnh thật cùng tên file trong thư mục images/) ===== */
 .hero {
-    background: linear-gradient(90deg, #0B0D10 12%, #0B0D1099 55%, #0B0D1022), url(../images/hero.svg) center/cover no-repeat
+    background: linear-gradient(90deg, #0B0D10 12%, #0B0D1099 55%, #0B0D1022), url(./images/hero.svg) center/cover no-repeat
 }
 
 .auth-visual {
-    background: linear-gradient(135deg, #0b0d1066, #0b0d1022), url(../images/auth.svg) center/cover no-repeat
+    background: linear-gradient(135deg, #0b0d1066, #0b0d1022), url(./images/auth.svg) center/cover no-repeat
 }
 
 .logo img {
