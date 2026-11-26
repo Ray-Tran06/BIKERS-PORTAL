@@ -10,7 +10,6 @@ docs/
   style.css
   app.js
   images/
-  .nojekyll
 ```
 
 Chọn GitHub Pages:
