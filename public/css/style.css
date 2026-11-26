@@ -154,6 +154,27 @@ body {
     font: 15px/1.6 Inter, system-ui, sans-serif
 }
 
+.skip-link {
+    position: fixed;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--p);
+    color: #fff;
+    font-weight: 700
+}
+
+.skip-link:focus {
+    top: 16px
+}
+
+:focus-visible {
+    outline: 3px solid #fbbf24;
+    outline-offset: 3px
+}
+
 h1,
 h2,
 h3,

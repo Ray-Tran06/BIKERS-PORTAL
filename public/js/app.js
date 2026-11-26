@@ -148,7 +148,14 @@ const pages = {
     register() { return cloneTemplate('page-register') },
     trips() { return cloneTemplate('page-trips') },
     trip(id) {
-        const t = trips.find(x => x.id == id) || trips[0], page = cloneTemplate('page-trip'), joinedTrip = joined[t.id];
+        const t = trips.find(x => String(x.id) === String(id));
+        if (!t) {
+            const page = cloneTemplate('page-server-error');
+            page.querySelector('h2').textContent = 'Không tìm thấy chuyến đi';
+            page.querySelector('p').textContent = 'Chuyến đi có thể đã bị gỡ hoặc liên kết không còn tồn tại.';
+            return page;
+        }
+        const page = cloneTemplate('page-trip'), joinedTrip = joined[t.id];
         page.querySelector('[data-trip-cover]').setAttribute('data-cover', (((t.id - 1) % 6) + 6) % 6 + 1);
         page.querySelector('[data-trip-name]').textContent = t.n;
         page.querySelector('[data-trip-destination]').textContent = t.d;
@@ -268,14 +275,35 @@ async function shareTrip(id) {
     }
 }
 function route() {
-    const h = (location.hash || '#home').slice(1), [pg, arg] = h.split('-'); if ((pg == 'login' || pg == 'register') && me) { location.hash = '#trips'; return }
-    const nv = [['home', 'Home'], ['trips', 'Explore Trips'], ['community', 'Community']];
+    const h = (location.hash || '#home').slice(1);
+    const tripMatch = /^trip-(.+)$/.exec(h);
+    const pg = tripMatch ? 'trip' : h.split('-')[0];
+    const arg = tripMatch ? tripMatch[1] : h.includes('-') ? h.slice(h.indexOf('-') + 1) : undefined;
+    if ((pg == 'login' || pg == 'register') && me) { location.hash = '#trips'; return }
+    const nv = [['home', 'Trang chủ'], ['trips', 'Khám phá chuyến'], ['community', 'Cộng đồng']];
     $('#nav').innerHTML = nv.map(x => `<a href="#${x[0]}" class="${x[0] == pg || (pg == 'trip' && x[0] == 'trips') ? 'on' : ''}">${x[1]}</a>`).join('');
-    $('#nav').classList.remove('open'); $('#nav').insertAdjacentHTML('beforeend', '<a href="#login" class="mo">Login</a>'); $('#ac').innerHTML = me ? `<div class="row account-info">${av(me.name)}<span class="hn">${me.name}</span></div><a class="btn g" id="lo">Logout</a>` : `<a class="btn o" href="#login">Login</a><a class="btn" href="#register">Sign Up</a>`; if ($('#lo')) $('#lo').onclick = doLogout; app.replaceChildren((pages[pg] || pages.home)(arg)); document.querySelectorAll('.side a[href="#login"]').forEach(a => a.onclick = e => { e.preventDefault(); doLogout() }); scrollTo(0, 0); bind(pg, arg); fx()
+    $('#nav').classList.remove('open');
+    $('#mb').setAttribute('aria-expanded', 'false');
+    $('#mb').setAttribute('aria-label', 'Mở menu');
+    $('#nav').insertAdjacentHTML('beforeend', '<a href="#login" class="mo">Đăng nhập</a>');
+    $('#ac').innerHTML = me
+        ? `<div class="row account-info">${av(me.name)}<span class="hn">${me.name}</span></div><button class="btn g" id="lo" type="button">Đăng xuất</button>`
+        : `<a class="btn o" href="#login">Đăng nhập</a><a class="btn" href="#register">Đăng ký</a>`;
+    if ($('#lo')) $('#lo').onclick = doLogout;
+    app.replaceChildren((pages[pg] || pages.home)(arg));
+    scrollTo(0, 0);
+    bind(pg, arg);
+    fx();
+    document.title = pg === 'trip' ? 'Chi tiết chuyến đi - PICK BIKERS'
+        : pg === 'login' ? 'Đăng nhập - PICK BIKERS'
+        : pg === 'register' ? 'Đăng ký - PICK BIKERS'
+        : pg === 'community' ? 'Cộng đồng - PICK BIKERS'
+        : pg === 'trips' ? 'Khám phá chuyến - PICK BIKERS'
+        : 'PICK BIKERS - Cộng đồng Biker Việt Nam';
 }
 function bind(pg, arg) {
     if (pg == 'login' || pg == 'register') document.querySelectorAll('[data-toggle-password]').forEach(button => button.onclick = () => { const input = $('#' + button.dataset.togglePassword), visible = input.type == 'password'; input.type = visible ? 'text' : 'password'; button.textContent = visible ? 'Ẩn' : 'Hiện'; button.setAttribute('aria-pressed', visible) });
-    if (pg == 'login') $('#lf').onsubmit = e => { e.preventDefault(); const em = $('#em'), pw = $('#pw'); const a = /^\S+@\S+\.\S+$/.test(em.value), b = pw.value.length >= 6; em.classList.toggle('bad', !a); pw.classList.toggle('bad', !b); $('#e1').textContent = a ? '' : 'Email không hợp lệ'; $('#e2').textContent = b ? '' : 'Mật khẩu tối thiểu 6 ký tự'; if (a && b) { const s = $('#sb'); s.disabled = 1; s.textContent = 'Đang đăng nhập...'; api('POST', '/login', { email: em.value.trim(), password: pw.value }).then(async () => { await load(); toast('✔ Đăng nhập thành công'); location.hash = '#trips' }).catch(x => { s.disabled = 0; s.textContent = 'Đăng nhập'; $('#e2').textContent = x.message }) } };
+    if (pg == 'login') $('#lf').onsubmit = e => { e.preventDefault(); const em = $('#em'), pw = $('#pw'); const a = /^\S+@\S+\.\S+$/.test(em.value), b = pw.value.length >= 8; em.classList.toggle('bad', !a); pw.classList.toggle('bad', !b); $('#e1').textContent = a ? '' : 'Email không hợp lệ'; $('#e2').textContent = b ? '' : 'Mật khẩu tối thiểu 8 ký tự'; if (a && b) { const s = $('#sb'); s.disabled = 1; s.textContent = 'Đang đăng nhập...'; api('POST', '/login', { email: em.value.trim(), password: pw.value }).then(async () => { await load(); toast('✔ Đăng nhập thành công'); location.hash = '#trips' }).catch(x => { s.disabled = 0; s.textContent = 'Đăng nhập'; $('#e2').textContent = x.message }) } };
     if (pg == 'register') $('#rf').onsubmit = e => { e.preventDefault(); const v = id => $('#' + id).value.trim(), r = [['fn', v('fn').length > 1, 'Nhập họ tên'], ['re', /^\S+@\S+\.\S+$/.test(v('re')), 'Email không hợp lệ'], ['ph', /^0\d{9}$/.test(v('ph')), 'SĐT gồm 10 số, bắt đầu bằng 0'], ['p1', v('p1').length >= 8 && /\d/.test(v('p1')), '≥ 8 ký tự và có số'], ['p2', v('p2') == v('p1') && v('p2'), 'Mật khẩu không khớp'], ['tc', $('#tc').checked, 'Vui lòng đồng ý điều khoản']]; r.forEach(x => { $('#e_' + x[0]).textContent = x[1] ? '' : x[2]; if (x[0] != 'tc') $('#' + x[0]).classList.toggle('bad', !x[1]) }); if (r.every(x => x[1])) api('POST', '/register', { name: v('fn'), email: v('re'), phone: v('ph'), password: v('p1') }).then(async () => { await load(); toast('✔ Tạo tài khoản thành công'); location.hash = '#trips' }).catch(x => { $('#e_re').textContent = x.message }) };
     if (pg == 'trips') {
         $('#nt').onclick = newTrip;
@@ -301,7 +329,7 @@ function bind(pg, arg) {
         };
         renderTripResults();
     }
-    if (pg == 'trip') { const id = arg || 1; $('#jb').onclick = () => modal(joined[id] ? 'Bạn chắc chắn muốn rời chuyến đi này?' : 'Xác nhận tham gia chuyến đi này?', () => { if (!me) { toast('Vui lòng đăng nhập'); location.hash = '#login'; return } api(joined[id] ? 'DELETE' : 'POST', '/trips/' + id + '/join').then(async () => { await load(); toast('✔ Đã cập nhật'); route() }).catch(x => toast(x.message)) }, joined[id]) }
+    if (pg == 'trip' && $('#jb')) { const id = arg || 1; $('#jb').onclick = () => modal(joined[id] ? 'Bạn chắc chắn muốn rời chuyến đi này?' : 'Xác nhận tham gia chuyến đi này?', () => { if (!me) { toast('Vui lòng đăng nhập'); location.hash = '#login'; return } api(joined[id] ? 'DELETE' : 'POST', '/trips/' + id + '/join').then(async () => { await load(); toast('✔ Đã cập nhật'); route() }).catch(x => toast(x.message)) }, joined[id]) }
     if (pg == 'community' || pg == 'home') { const act = (m, u, b) => api(m, u, b).then(async () => { await load(); route() }).catch(x => toast(x.message)); document.querySelectorAll('[data-l]').forEach(a => a.onclick = () => act('POST', '/posts/' + a.dataset.l + '/like')); document.querySelectorAll('[data-cs]').forEach(a => a.onclick = () => { const i = document.querySelector('[data-c="' + a.dataset.cs + '"]'); if (i.value.trim()) act('POST', '/posts/' + a.dataset.cs + '/comments', { body: i.value }) }) }
     if (pg == 'community') $('#pub').onclick = () => { const v = $('#np').value.trim(); if (!v) return toast('Hãy nhập nội dung'); api('POST', '/posts', { body: v }).then(async () => { await load(); route() }).catch(x => toast(x.message)) };
 }
@@ -313,4 +341,18 @@ function fx() {
     document.querySelectorAll('.card').forEach(c => c.onmousemove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px') })
 }
 addEventListener('scroll', () => { const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; $('#pr').style.width = (h > 0 ? y / h * 100 : 0) + '%'; document.querySelector('header').classList.toggle('sm', y > 40); document.querySelectorAll('.blob').forEach((b, i) => b.style.translate = '0 ' + y * (i ? .15 : .3) + 'px') }, { passive: true });
-$('#mb').onclick = () => $('#nav').classList.toggle('open'); addEventListener('hashchange', route); load().then(route).catch(() => app.replaceChildren(cloneTemplate('page-server-error')));
+$('#mb').onclick = () => {
+    const open = $('#nav').classList.toggle('open');
+    $('#mb').setAttribute('aria-expanded', String(open));
+    $('#mb').setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+};
+addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        $('#nav').classList.remove('open');
+        $('#mb').setAttribute('aria-expanded', 'false');
+        $('#mb').setAttribute('aria-label', 'Mở menu');
+        if ($('#ov').firstElementChild) $('#ov').replaceChildren();
+    }
+});
+addEventListener('hashchange', route);
+load().then(route).catch(() => app.replaceChildren(cloneTemplate('page-server-error')));
